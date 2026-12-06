@@ -19,6 +19,7 @@
     "last_resort": ["lr", "last", "last_remote"],
     "enchanted_glade": ["eg", "glade", "eglade"],
     "sunset_gulch": ["sg", "gulch", "sunset"],
-    "party_parade": ["pa", "pap", "papa"],
-    "mushroom_grotto": ["mg", "mushroom", "shroom"]
+    "party_parade": ["pa", "pap", "papa", "party", "parade"],
+    "mushroom_grotto": ["mg", "mushroom", "shroom"],
+    "ship_capture": ["sh", "ship"]
 }

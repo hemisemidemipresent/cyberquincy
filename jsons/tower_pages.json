@@ -165,7 +165,7 @@
         "upgrades": {
             "top_path": {
                 "1": "Full Metal Jacket (BTD6)",
-                "2": "Large Calibre (BTD6)",
+                "2": "Large Caliber (BTD6)",
                 "3": "Deadly Precision (BTD6)",
                 "4": "Maim MOAB (BTD6)",
                 "5": "Cripple MOAB (BTD6)"
@@ -184,7 +184,8 @@
                 "4": "Full Auto Rifle (BTD6)",
                 "5": "Elite Defender (BTD6)"
             }
-        }
+        },
+        "paragon": "S.P.I.D.E.R. Monkey"
     },
     "monkey_sub": {
         "pageName": "Monkey_Sub_(BTD6)",
@@ -780,6 +781,32 @@
                 "1": "Drone Ambush Network",
                 "2": "Trigger Happy Drones",
                 "3": "Oh Boy, I Can't Wait!"
+            }
+        }
+    },
+    "bloonscrapper": {
+        "pageName": "Bloonscrapper_(BTD6)",
+        "upgrades": {
+            "top_path": {
+                "1": "Suckier (BTD6)",
+                "2": "Heavy Duty Suction (BTD6)",
+                "3": "Xenofitted Bloonchipper",
+                "4": "Super Warp Funnel",
+                "5": "Omni-Scrapper"
+            },
+            "middle_path": {
+                "1": "Wider Maw",
+                "2": "Metal Muncher",
+                "3": "Scrap Chomper",
+                "4": "Scrap Belcher",
+                "5": "Molten Maw"
+            },
+            "bottom_path": {
+                "1": "Long Range Suck (BTD6)",
+                "2": "Larger Capacity",
+                "3": "All-Terrain Vac",
+                "4": "Red-Activated Grind Engine",
+                "5": "Roving Instrument Of Termination"
             }
         }
     }

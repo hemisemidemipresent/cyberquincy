@@ -1,0 +1,60 @@
+{
+    "xyz": [
+        "bloon_scrapper",
+        "scrapper",
+        "bs",
+        "scrap"
+    ],
+    "100": [
+        "suckier"
+    ],
+    "200": [
+        "heavy_duty_suction"
+    ],
+    "300": [
+        "xenofitted_bloonchipper"
+    ],
+    "400": [
+        "super_warp_funnel"
+    ],
+    "500": [
+        "omniscrapper",
+        "omni_scrapper"
+    ],
+    "010": [
+        "wider_maw"
+    ],
+    "020": [
+        "metal_muncher",
+        "muncher"
+    ],
+    "030": [
+        "scrap_chomper",
+        "chomper"
+    ],
+    "040": [
+        "scrap_belcher",
+        "belcher"
+    ],
+    "050": [
+        "molten_maw"
+    ],
+    "001": [
+        "long_range_suck"
+    ],
+    "002": [
+        "larger_capacity"
+    ],
+    "003": [
+        "all_terrain_vac",
+        "atv"
+    ],
+    "004": [
+        "red_activated_grind_engine",
+        "rage"
+    ],
+    "005": [
+        "roving_instrument_of_termination",
+        "riot"
+    ]
+}

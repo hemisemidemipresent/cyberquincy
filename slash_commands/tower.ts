@@ -100,8 +100,8 @@ async function embedBloonology(towerName: string, upgrade: string, isB2: boolean
     let version: string | undefined;
     let data: string;
     try {
-        if (towerName == "skywarden") {
-            data = "[no bloonology data for skywarden yet]";
+        if (towerName == "skywarden" || towerName == "bloonscrapper") {
+            data = `[no bloonology data for ${towerName} yet]`;
         } else {
             ({ version, data } = await Bloonology.towerUpgradeToFullBloonology(towerName, upgrade, isB2));
         }

@@ -6,12 +6,6 @@ const { testing, testingGuild } = require('./1/config.json');
 const { ApplicationCommandOptionType } = require('discord.js');
 global.Discord = require('discord.js');
 
-async function loadAliases() {
-    const AliasRepository = require('./alias-repository.js');
-    global.Aliases = new AliasRepository();
-    await Aliases.asyncAliasFiles();
-}
-
 function addHideOptions(options) {
     const hasSubcommand = options.some(
         ({ type }) =>
@@ -37,8 +31,6 @@ function getCommandBody(file) {
 }
 
 async function registerCommands() {
-    await loadAliases();
-
     slashCommandCenter = require('./slash_command_center');
 
     const rest = new REST({ version: '9' }).setToken(activeToken());

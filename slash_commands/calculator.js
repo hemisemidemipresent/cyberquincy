@@ -1,15 +1,18 @@
 const { MessageFlags, SlashCommandBuilder, SlashCommandStringOption } = require('discord.js');
+const Aliases = require('../aliases');
 
 // https://github.com/aaditmshah/lexer
 const Lexer = require('lex');
-const gHelper = require('../helpers/general.js');
+const gHelper = require('../helpers/general');
 const bHelper = require('../helpers/bloons-general');
-const mkDiscounts = require('../jsons/mk/discounts.json');
+const Towers = require('../helpers/towers');
+const Heroes = require('../helpers/heroes');
+const { SUPERGROUPS } = require('../alias-repository');
 
 const { LexicalParser, LexicalParseError } = require('../helpers/calculator/lexical_parser');
 const chimps = require('../jsons/round_sets/regular.json');
 const abr = require('../jsons/round_sets/abr.json');
-const RoundParser = require('../parser/round-parser');
+const { parseRound } = require('../helpers/rounds');
 
 const { red, cyber, black } = require('../jsons/colors.json');
 
@@ -45,7 +48,7 @@ const helpEmbed = new Discord.EmbedBuilder()
     .setTitle('`/calc` HELP')
     .setDescription('**Cash Calculator**')
     .addFields([
-        { name: '`r52`,`R140`', value: 'Cumulative cash earned after specified round (6-140) in CHIMPS' },
+        { name: '`r52`,`R140`', value: 'Cumulative cash earned **after** specified round (6-140) in CHIMPS' },
         { name: '`33.21`, `69.4201`', value: 'Literally just numbers work' },
         {
             name: '`wiz!420`, `super!100`, `dart` (same as `dart!000`), `wlp` (same as `wiz!050`)',
@@ -187,15 +190,7 @@ async function calc(interaction) {
 
     try {
         i = 0;
-        let simpleMkDiscounts = {
-            comeOnEverybody: 0,
-            discounts: []
-        };
-        if (mk) {
-            simpleMkDiscounts.comeOnEverybody = mkDiscounts.misc_discounts.come_on_everybody;
-            simpleMkDiscounts.discounts = JSON.parse(JSON.stringify(mkDiscounts.tower_discounts));
-        }
-
+        const mkModifiers = mk ? bHelper.maxMonkeyKnowledge() : null;
 
         parsed.forEach(function (c) {
             i++;
@@ -212,7 +207,7 @@ async function calc(interaction) {
                     break;
                 default:
                     // Convert symbolic terms to bloons-ingame-monetary values
-                    stack.push(parseAndValueToken(c, i, difficulty, simpleMkDiscounts));
+                    stack.push(parseAndValueToken(c, i, difficulty, mkModifiers));
             }
         });
     } catch (e) {
@@ -267,48 +262,39 @@ async function calc(interaction) {
 }
 
 // Decipher what type of operand it is, and convert to cost accordingly
-function parseAndValueToken(t, i, difficulty, simpleMkDiscounts) {
+function parseAndValueToken(t, i, difficulty, mk) {
     const undiscountedToken = t.replace(/'*$/, '');
     const numDiscounts = t.match(/'*$/)?.[0]?.length;
-    const tokenCanonical = Aliases.canonicizeArg(undiscountedToken);
+    const match = Aliases.lookupMultiple(undiscountedToken, SUPERGROUPS.TOWER);
+    let crosspath, round;
 
     if (!isNaN(undiscountedToken)) return Number(undiscountedToken);
-    else if ((round = CommandParser.parse([undiscountedToken], new RoundParser('PREDET_CHIMPS')).round)) {
+    else if ((round = parseRound(undiscountedToken))) {
         return chimps[round].cumulativeCash - chimps[5].cumulativeCash + 650;
-    } else if ((round = CommandParser.parse([undiscountedToken], new RoundParser('PREDET_CHIMPS', true)).round)) {
+    } else if ((round = parseRound(undiscountedToken, true))) {
         return abr[round].cumulativeCash - abr[5].cumulativeCash + 650;
-    } else if (Heroes.isGerrysShopItem(tokenCanonical)) {
-        return Heroes.costOfGerryShopItem(tokenCanonical, difficulty);
-    } else if (Towers.isTowerUpgrade(undiscountedToken, true)) {
+    } else if (match?.kind === 'geraldo_item') {
+        return Heroes.costOfGerryShopItem(match.canonical, difficulty);
+    } else if (undiscountedToken.includes('#') && (crosspath = Towers.lookupTowerCrosspath(undiscountedToken))) {
         // Catches tower upgrades with crosspaths like wiz#401
-        let [tower, upgradeSet] = tokenCanonical.split('#');
-        return Towers.costOfTowerUpgradeSet(tower, upgradeSet, difficulty, numDiscounts, simpleMkDiscounts);
-    } else if (Towers.isTowerUpgrade(undiscountedToken.replace('!', '#'), true)) {
+        let [tower, upgradeSet] = crosspath.split('#');
+        return Towers.costOfTowerUpgradeSet(tower, upgradeSet, difficulty, numDiscounts, mk);
+    } else if (undiscountedToken.includes('!') && (crosspath = Towers.lookupTowerCrosspath(undiscountedToken.replace('!', '#')))) {
         // Catches all other tower ugprades
-        let [tower, upgradeSet] = Aliases.canonicizeArg(undiscountedToken.replace('!', '#')).split('#');
-        let tmp = simpleMkDiscounts.comeOnEverybody;
-        simpleMkDiscounts.comeOnEverybody = 0;
-        let ret = Towers.costOfTowerUpgrade(tower, upgradeSet, difficulty, numDiscounts, simpleMkDiscounts);
-        simpleMkDiscounts.comeOnEverybody = tmp;
-        return ret;
-    } else if (Towers.isTowerUpgrade(tokenCanonical, true)) {
-        // for upgrade names like "sotf" the tokenCanonical contains the upgrade format "druid#050"
-        let [tower, upgrade] = tokenCanonical.split('#');
-        let tmp = simpleMkDiscounts.comeOnEverybody;
-        simpleMkDiscounts.comeOnEverybody = 0;
-        let ret = Towers.costOfTowerUpgrade(tower, upgrade, difficulty, numDiscounts, simpleMkDiscounts);
-        simpleMkDiscounts.comeOnEverybody = tmp;
-        return ret;
-    } else if (Towers.isTower(tokenCanonical)) {
+        let [tower, upgradeSet] = crosspath.split('#');
+        return Towers.costOfTowerUpgrade(tower, upgradeSet, difficulty, numDiscounts, bHelper.withoutComeOnEverybody(mk));
+    } else if (match?.kind === 'tower_upgrade') {
+        // for upgrade names like "sotf" the canonical is the upgrade format "druid#050"
+        let [tower, upgrade] = match.canonical.split('#');
+        return Towers.costOfTowerUpgrade(tower, upgrade, difficulty, numDiscounts, bHelper.withoutComeOnEverybody(mk));
+    } else if (match?.kind === 'tower') {
         // Catches base tower names/aliases
-        let tmp = simpleMkDiscounts.comeOnEverybody;
-        simpleMkDiscounts.comeOnEverybody = 0;
-        let ret = Towers.costOfTowerUpgrade(tokenCanonical, '000', difficulty, numDiscounts, simpleMkDiscounts);
-        if (Towers.allPrimaryTowers().includes(tokenCanonical)) return ret;
-        simpleMkDiscounts.comeOnEverybody = tmp;
+        const ret = Towers.costOfTowerUpgrade(match.canonical, '000', difficulty, numDiscounts, bHelper.withoutComeOnEverybody(mk));
+        // Placing a primary tower uses up Come On Everybody
+        if (mk && Towers.allPrimaryTowers().includes(match.canonical)) mk.comeOnEverybody = 0;
         return ret;
-    } else if (Heroes.isHero(tokenCanonical)) {
-        return Heroes.costOfHero(tokenCanonical, difficulty, numDiscounts, simpleMkDiscounts.discounts.length);
+    } else if (match?.kind === 'hero') {
+        return Heroes.costOfHero(match.canonical, difficulty, numDiscounts, mk);
     } else {
         throw new UnrecognizedTokenError(`at input ${i}: Unrecognized token "${t}"`);
     }

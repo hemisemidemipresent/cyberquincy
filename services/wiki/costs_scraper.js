@@ -1,5 +1,9 @@
 const fs = require("fs");
 const Aliases = require("../../aliases");
+// these are the same objects every other module gets when it imports these jsons (module cache),
+// so changing them in place makes a reload visible to the whole bot without a restart
+const costs = require("../../jsons/costs.json");
+const paragonCosts = require("../../jsons/paragon_costs.json");
 
 async function scrapeCosts() {
     // NOTE: currently as of writing there are "only" 412 upgrades, but if NK keeps adding more and more towers we may need to make 2 requests
@@ -12,9 +16,7 @@ async function scrapeCosts() {
     const rawJson = await response.json();
     const upgrades = rawJson.cargoquery;
 
-    // for whatever reason fs operates at the base on our directory
-    let costs = JSON.parse(fs.readFileSync("./jsons/costs.json"));
-    let paragonCosts = {};
+    const newParagonCosts = {};
     const paths = {
         1: "top_path",
         2: "middle_path",
@@ -33,12 +35,17 @@ async function scrapeCosts() {
         }
         // paragon
         if (obj.path == -1 && obj.tier == 6) {
-            paragonCosts[towerName] = parseInt(obj.cost);
+            newParagonCosts[towerName] = parseInt(obj.cost);
             return;
         }
         const path = paths[parseInt(obj.path)];
         costs[towerName].upgrades[path][obj.tier] = parseInt(obj.cost);
     });
+    // swap the paragon costs in place, dropping paragons the wiki no longer lists
+    for (const tower of Object.keys(paragonCosts)) delete paragonCosts[tower];
+    Object.assign(paragonCosts, newParagonCosts);
+
+    // for whatever reason fs operates at the base on our directory
     fs.writeFileSync("./jsons/costs.json", JSON.stringify(costs, null, 4));
     fs.writeFileSync("./jsons/paragon_costs.json", JSON.stringify(paragonCosts, null, 4));
 }

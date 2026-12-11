@@ -1,6 +1,9 @@
 // no, this is not about scraping information from the pages itself, but rather just about the pagenames
 const fs = require("fs");
 const Aliases = require("../../aliases");
+// the same object tower.ts gets when it imports this json (module cache),
+// so changing it in place makes a reload visible without a restart
+const pageNames = require("../../jsons/tower_pages.json");
 
 async function scrapePages() {
     // NOTE: currently as of writing there are "only" 412 upgrades, but if NK keeps adding more and more towers we may need to make 2 requests
@@ -13,8 +16,6 @@ async function scrapePages() {
     const rawJson = await response.json();
     const upgrades = rawJson.cargoquery;
 
-    // for whatever reason fs operates at the base on our directory
-    let pageNames = JSON.parse(fs.readFileSync("./jsons/tower_pages.json"));
     const paths = {
         1: "top_path",
         2: "middle_path",
@@ -40,6 +41,7 @@ async function scrapePages() {
         const path = paths[parseInt(obj.path)];
         if (pageNames[towerName]) pageNames[towerName].upgrades[path][obj.tier] = obj.pageName;
     });
+    // for whatever reason fs operates at the base on our directory
     fs.writeFileSync("./jsons/tower_pages.json", JSON.stringify(pageNames, null, 4));
 }
 

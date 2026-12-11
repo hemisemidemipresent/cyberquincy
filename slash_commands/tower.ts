@@ -235,7 +235,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         .setLabel("See summary of all upgrades")
         .setStyle(ButtonStyle.Primary);
 
-    await interaction.reply({ embeds: [embed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(summaryBtn)] });
+    const payload = { embeds: [embed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(summaryBtn)] };
+    // the reload option defers the reply before scraping, and a deferred interaction can't be replied to again
+    if (interaction.deferred) await interaction.editReply(payload);
+    else await interaction.reply(payload);
 
     // collector filter
     const filter = (selection) => {

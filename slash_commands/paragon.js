@@ -179,6 +179,8 @@ async function paragon_stats(interaction) {
         .setFields([{ name: "Something here is wrong?", value: `Go yell at hemi [here](${discord})` }])
         .setFooter({ text: justStatsFooter })
         .setColor(paragon);
+    // the reload option defers the reply before scraping, and a deferred interaction can't be replied to again
+    if (interaction.deferred) return await interaction.editReply({ embeds: [messageEmbed] });
     return await interaction.reply({ embeds: [messageEmbed] });
 }
 

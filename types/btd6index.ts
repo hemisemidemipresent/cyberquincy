@@ -83,8 +83,8 @@ export type TwoMPOGInfo = z.infer<typeof TwoMPOGInfoSchema>;
 export function indexPageResponseSchema<T extends z.ZodType<CompletionBase>>(completionSchema: T) {
     return z.looseObject({
         results: z.array(completionSchema),
-        /** Total number of matching completions across all pages */
-        count: z.number(),
+        /** Total number of matching completions across all pages; the API sends it as a string, e.g. "608" */
+        count: z.coerce.number(),
         /** Whether there are completions after this page */
         more: z.boolean(),
     });
